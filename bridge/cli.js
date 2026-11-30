@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 
 const { loadProject, timeoutFor, post } = require('./project');
-const PORT = loadProject().port;
+const { root: ROOT, port: PORT } = loadProject();
 
 const HELP = `StudioLink: comandos de projeto (rode na pasta do jogo)
 
@@ -46,6 +46,7 @@ const HELP = `StudioLink: comandos de projeto (rode na pasta do jogo)
   resolve studio|disco [arq...]  escolhe a versão dos scripts diferentes na reconexão (sem arquivo = todos)
   selftest                       testa a ponte inteira (sync, execução, playtest)
   restart                        reinicia o servidor (studiolink start sobe de novo)
+  sourcemap                      gera o sourcemap.json pro luau-lsp (o servidor já mantém, e o VS Code chama isto)
 
   --target edit|server|client    onde executar (padrão: edit). server/client só durante teste
   --player <Nome>                com --target client: em qual jogador (Server & Clients)
@@ -85,6 +86,9 @@ async function main() {
   const str = (k) => (typeof flags[k] === 'string' ? flags[k] : undefined);
   const target = str('target') || 'edit';
   if (!TARGETS.includes(target)) throw new Error('--target: use edit, server ou client');
+  // comandos locais: não precisam do servidor nem do Studio
+  if (sub === 'sourcemap' && !ROOT) throw new Error('esta pasta não é um projeto StudioLink (sem studiolink.json)');
+  if (sub === 'sourcemap') return console.log(require('./sourcemap').generate(ROOT) ? 'sourcemap.json atualizado' : 'sourcemap.json já estava em dia');
   let cmd;
   let exportTo;
 

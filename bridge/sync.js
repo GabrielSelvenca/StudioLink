@@ -14,6 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const sourcemap = require('./sourcemap');
 
 const DEVICE = /^(con|prn|aux|nul|com\d|lpt\d)(\..*)?$/i; // nomes que o Windows não deixa criar
 const hash = (src) => crypto.createHash('sha1').update(src).digest('hex');
@@ -79,6 +80,14 @@ function createSync({ SRC, ROOT = path.dirname(SRC), BACKUP, STATE, log, enqueue
         fs.renameSync(STATE + '.tmp', STATE);
       } catch (e) { log('não consegui salvar ' + STATE + ': ' + e.message); }
     }, 300);
+  }
+  // sourcemap.json pro luau-lsp: agrupado (não a cada tecla) e só grava quando a árvore muda
+  let mapTimer = null;
+  function sourcemapLater() {
+    clearTimeout(mapTimer);
+    mapTimer = setTimeout(() => {
+      try { sourcemap.write(ROOT, getMap().files); } catch (e) { log('não consegui gravar o sourcemap.json: ' + e.message); }
+    }, 500);
   }
 
   // Valida o caminho do Studio e devolve onde ele fica no layout do StudioLink.
@@ -182,6 +191,7 @@ function createSync({ SRC, ROOT = path.dirname(SRC), BACKUP, STATE, log, enqueue
       fs.mkdirSync(path.dirname(abs), { recursive: true });
       fs.writeFileSync(abs, source);
       map = null;
+      sourcemapLater();
     }
     setKnown(rel, source);
     saveState();
@@ -194,6 +204,7 @@ function createSync({ SRC, ROOT = path.dirname(SRC), BACKUP, STATE, log, enqueue
     if (cur !== undefined && cur !== known.get(rel)) backup(rel, stamp(), cur);
     try { fs.unlinkSync(abs); } catch {}
     map = null;
+    sourcemapLater();
     known.delete(rel);
     saveState();
     let dir = path.dirname(abs);
@@ -240,6 +251,7 @@ function createSync({ SRC, ROOT = path.dirname(SRC), BACKUP, STATE, log, enqueue
       if (kids && fs.existsSync(kids)) moveInto(kids, newDir);
     }
     map = null;
+    sourcemapLater();
     for (const [k, v] of [...known]) {
       if (k === from || k.startsWith(a + '/')) { known.delete(k); setKnown(k === from ? to : b + k.slice(a.length), v); }
     }
@@ -344,6 +356,7 @@ function createSync({ SRC, ROOT = path.dirname(SRC), BACKUP, STATE, log, enqueue
     removeEmptyDirs(SRC);
     saveState();
     for (const c of ordered(toStudio)) enqueue('edit', c);
+    sourcemapLater();
     log(`snapshot: ${S.size} no Studio, ${D.size} no disco | ` + Object.entries(st).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`).join(' ') + (st.perguntar ? ' | esperando escolha no painel do Studio' : ''));
     return { ok: true, scripts: S.size, ...st, perguntar };
   }
@@ -367,6 +380,7 @@ function createSync({ SRC, ROOT = path.dirname(SRC), BACKUP, STATE, log, enqueue
   function rescan() {
     map = null;
     const { files } = getMap();
+    sourcemapLater(); // mesmo com o Studio offline: o luau-lsp lê o disco
     const cmds = [];
     for (const [rel, abs] of files) {
       if (undecided.has(rel)) continue; // esperando a escolha no painel; ela lê o disco na hora
@@ -412,7 +426,7 @@ function createSync({ SRC, ROOT = path.dirname(SRC), BACKUP, STATE, log, enqueue
     }
   }
 
-  return { known, undecided, toAbs, scan, setKnown, writeLocal, deleteLocal, moveLocal, fromStudio, resolveChoice, applySnapshot, pushAll, rescan, start: () => { ensureServices(SRC); watch(); } };
+  return { known, undecided, toAbs, scan, setKnown, writeLocal, deleteLocal, moveLocal, fromStudio, resolveChoice, applySnapshot, pushAll, rescan, start: () => { ensureServices(SRC); watch(); sourcemapLater(); } };
 }
 
 module.exports = { createSync, winner, stamp, scriptName, SERVICES, ensureServices };
