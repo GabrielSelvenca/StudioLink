@@ -89,11 +89,15 @@ async function init(args) {
   for (const d of [...require('../bridge/sync').SERVICES.map((s) => 'src/' + s), 'tools/build']) {
     if (!fs.existsSync(path.join(dir, d))) { fs.mkdirSync(path.join(dir, d), { recursive: true }); made.push(d + '/'); }
   }
-  const tpl = (f) => fs.readFileSync(path.join(PKG, 'template', f), 'utf8');
-  if (writeIfMissing(path.join(dir, 'CLAUDE.md'), tpl('CLAUDE.md'))) made.push('CLAUDE.md');
-  if (writeIfMissing(path.join(dir, '.gitignore'), '.bridge/\n.env\nnode_modules/\n')) made.push('.gitignore');
+  // molde -> onde fica no projeto
+  for (const [from, to] of [
+    ['CLAUDE.md', 'CLAUDE.md'], ['claude-settings.json', '.claude/settings.json'],
+    ['stylua.toml', 'stylua.toml'], ['selene.toml', 'selene.toml'], ['vscode-settings.json', '.vscode/settings.json'],
+  ]) {
+    if (writeIfMissing(path.join(dir, to), fs.readFileSync(path.join(PKG, 'template', from), 'utf8'))) made.push(to);
+  }
+  if (writeIfMissing(path.join(dir, '.gitignore'), '.bridge/\n.env\nnode_modules/\nsourcemap.json\n')) made.push('.gitignore');
   if (writeIfMissing(path.join(dir, 'start.cmd'), '@echo off\r\ncd /d "%~dp0"\r\nstudiolink start\r\n')) made.push('start.cmd');
-  if (writeIfMissing(path.join(dir, '.claude', 'settings.json'), tpl('claude-settings.json'))) made.push('.claude/settings.json');
 
   console.log(`projeto "${name}" pronto na porta ${port}`);
   console.log('criado/atualizado: ' + made.join(', '));

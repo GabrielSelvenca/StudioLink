@@ -78,6 +78,10 @@ Helpers `B` dentro do `run`:
    `curl -L -o assets/refs/<nome>.png <url>`, anote fonte e licença em `assets/CREDITOS.md` e suba com `studio_image_upload`.
    Nunca suba arte de outros jogos, marcas ou personagens conhecidos.
 
+## Conferir o código (antes de testar no Studio)
+- `studiolink check` (ou `studio_check`): formatação (StyLua), lint (Selene) e tipos (luau-lsp). Com `--fix`, o StyLua formata.
+- Só formate sob demanda; nunca na hora em que o Studio grava um arquivo (a versão formatada voltaria pro editor).
+
 ## Testar (você mesmo, sempre)
 1. `studiolink play test` (com jogador) ou `play run` (só servidor). Rodam numa cópia do place.
 2. `status` mostra `server` online e `client: via server`.

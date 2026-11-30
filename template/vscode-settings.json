@@ -1,0 +1,5 @@
+{
+    "luau-lsp.platform.type": "roblox",
+    "luau-lsp.sourcemap.generatorCommand": "studiolink sourcemap",
+    "luau-lsp.sourcemap.useVSCodeWatcher": true
+}
