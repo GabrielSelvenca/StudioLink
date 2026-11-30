@@ -37,6 +37,7 @@ studiolink fuzz 40                    teste bruteforce com relatório
 studiolink blender script.py          roda Python no Blender (biblioteca rbx)
 studiolink upload modelo.fbx --insert sobe pro Roblox (Open Cloud) e insere
 studiolink selftest                   testa a ponte inteira
+studiolink check [--fix]              confere src/ com StyLua, Selene e luau-lsp (--fix formata)
 studiolink sourcemap                  gera o sourcemap.json pro luau-lsp
 studiolink restart                    recarrega o servidor do projeto
 studiolink key                        salva a chave da Open Cloud

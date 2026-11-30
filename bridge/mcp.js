@@ -4,6 +4,7 @@
 // Registrado uma vez pra todos os projetos (install.cmd); o projeto é a pasta onde o Claude Code abriu.
 
 const { loadProject, timeoutFor, post, VERSION } = require('./project');
+const { check } = require('./check');
 const PROJECT = loadProject();
 const ROOT = PROJECT.root || process.cwd();
 const PORT = PROJECT.port;
@@ -125,6 +126,14 @@ const TOOLS = [
     } },
   },
   {
+    name: 'studio_check',
+    run: (a) => check(ROOT, !!a.fix), // local: não passa pelo servidor nem precisa do Studio
+    description: 'Confere o código de src/ (não precisa do Studio): formatação (StyLua), lint (Selene) e tipos (luau-lsp, com o sourcemap do StudioLink). Devolve só o que falhou; ferramenta não instalada é pulada com aviso. Rode antes de dizer que terminou uma mudança de código.',
+    inputSchema: { type: 'object', properties: {
+      fix: { type: 'boolean', description: 'O StyLua formata src/ e o sync leva pro Studio. Só sob demanda: não enquanto alguém edita o script no Studio (a versão formatada voltaria pro editor).' },
+    } },
+  },
+  {
     name: 'blender_run',
     type: 'blender',
     description: 'Roda Python no Blender deste PC (em segundo plano) pra modelar e exportar FBX pro Roblox. Comece com "from rbx import *". Peças: box, cylinder, cone, sphere, torus, loft (tubo por seções), prism (placa grossa), dome, from_points; acabamento: bevel, mirror, array, boolean, limit_tris, remesh, shade_flat, shade_auto; cor: material e palette_texture. Monte com union() (nunca junte malhas sobrepostas com join); confira com check() (lista vazia = ok) e preview() (4 vistas num PNG, olhe a imagem). Depois export_fbx em assets/models/*.fbx e report(). Tamanhos em studs, Z pra cima, frente = -Y. Em seguida use studio_upload_asset.',
@@ -226,7 +235,7 @@ async function onMessage(msg) {
     const { target, ...args } = (params && params.arguments) || {};
     const cmd = { ...args, type: tool.type };
     const timeout = timeoutFor(cmd);
-    const r = await post(PORT, { target, timeout, cmd }, timeout);
+    const r = tool.run ? tool.run(args) : await post(PORT, { target, timeout, cmd }, timeout);
     let text = JSON.stringify(r, null, 2);
     if (text.length > 100000) text = text.slice(0, 100000) + '\n... (cortado em 100 KB; pra objetos grandes use "studiolink export <caminho> arquivo.json" e leia o arquivo)';
     return send({ jsonrpc: '2.0', id, result: { content: [{ type: 'text', text }], isError: !r.ok } });

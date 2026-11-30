@@ -8,6 +8,7 @@ Este repositório é o próprio StudioLink, não um jogo. Instalado no PC com `i
 - `bridge/sync.js`: sync de `src/` e dos Packages do Wally com o Studio (junção ao reconectar, backups). O plugin
   fala em caminhos do Studio; o `scan()` traduz o disco (layout do StudioLink, do Rojo, Wally). Teste: `node bridge/sync.test.js`.
 - `bridge/sourcemap.js`: `sourcemap.json` pro luau-lsp a partir do `scan()`; o sync regrava sozinho. Teste: `node bridge/sourcemap.test.js`.
+- `bridge/check.js`: `studiolink check` e `studio_check` (StyLua, Selene, luau-lsp analyze), rodam sem o servidor.
 - `bridge/mcp.js`: registrado uma vez com `claude mcp add -s user`; o projeto é a pasta onde o Claude abriu.
 - `plugin/StudioLink.server.lua`: depois de mudar, `studiolink plugin` (o Studio recarrega sozinho).
   A versão do plugin instalado sai do `package.json`.

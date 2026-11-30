@@ -46,13 +46,14 @@ const HELP = `StudioLink: comandos de projeto (rode na pasta do jogo)
   resolve studio|disco [arq...]  escolhe a versão dos scripts diferentes na reconexão (sem arquivo = todos)
   selftest                       testa a ponte inteira (sync, execução, playtest)
   restart                        reinicia o servidor (studiolink start sobe de novo)
+  check [--fix]                  confere src/: StyLua, Selene e tipos (luau-lsp); --fix formata com o StyLua
   sourcemap                      gera o sourcemap.json pro luau-lsp (o servidor já mantém, e o VS Code chama isto)
 
   --target edit|server|client    onde executar (padrão: edit). server/client só durante teste
   --player <Nome>                com --target client: em qual jogador (Server & Clients)
   --timeout <segundos>           padrão 60`;
 
-const BOOL = new Set(['replace', 'insert', 'upload', 'clear', 'force']);
+const BOOL = new Set(['replace', 'insert', 'upload', 'clear', 'force', 'fix']);
 const TARGETS = ['edit', 'server', 'client'];
 
 function parse(argv) {
@@ -87,8 +88,16 @@ async function main() {
   const target = str('target') || 'edit';
   if (!TARGETS.includes(target)) throw new Error('--target: use edit, server ou client');
   // comandos locais: não precisam do servidor nem do Studio
-  if (sub === 'sourcemap' && !ROOT) throw new Error('esta pasta não é um projeto StudioLink (sem studiolink.json)');
+  if ((sub === 'sourcemap' || sub === 'check') && !ROOT) throw new Error('esta pasta não é um projeto StudioLink (sem studiolink.json)');
   if (sub === 'sourcemap') return console.log(require('./sourcemap').generate(ROOT) ? 'sourcemap.json atualizado' : 'sourcemap.json já estava em dia');
+  if (sub === 'check') {
+    const r = require('./check').check(ROOT, !!flags.fix);
+    for (const n of r.passou) console.log('ok ' + n);
+    for (const [n, out] of Object.entries(r.falhas || {})) console.log(`x ${n}\n${out}`);
+    for (const p of r.pulado || []) console.log('- pulado ' + p);
+    process.exitCode = r.ok ? 0 : 1;
+    return;
+  }
   let cmd;
   let exportTo;
 
