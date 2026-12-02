@@ -44,7 +44,8 @@ def _ensure_dir(path):
 
 
 def select_only(*objs):
-    for o in list(bpy.context.view_layer.objects):
+    # Não percorra view_layer.objects: no Blender 5 ela guarda None de objeto apagado até o próximo update.
+    for o in list(bpy.context.selected_objects):
         o.select_set(False)
     for o in objs:
         o.select_set(True)
