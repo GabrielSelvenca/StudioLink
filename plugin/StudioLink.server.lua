@@ -23,6 +23,15 @@ local alive = true
 local connected = false
 -- Cada place guarda a própria porta e se está ligado (vários Studios, cada um num projeto).
 local PLACE_KEY = game.PlaceId ~= 0 and tostring(game.PlaceId) or ("local:" .. game.Name)
+-- game.Name fica "Place1" no modo edição de um place publicado; o nome de verdade vem pelo PlaceId.
+local publishedName
+if game.PlaceId ~= 0 and ROLE ~= "client" then task.spawn(function()
+	local ok, info = pcall(function()
+		return game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId)
+	end)
+	if ok and info then publishedName = info.Name end
+end) end
+local function placeName() return publishedName or game.Name end
 local function loadPlaces()
 	local all = plugin:GetSetting("StudioLinkPlaces")
 	return type(all) == "table" and all or {}
@@ -1530,7 +1539,7 @@ if ROLE ~= "client" then task.spawn(function()
 			task.wait(1)
 			continue
 		end
-		local cmds, perr, status = request("GET", ("/poll?role=%s&sid=%s&place=%s"):format(ROLE, SID, HttpService:UrlEncode(game.Name)))
+		local cmds, perr, status = request("GET", ("/poll?role=%s&sid=%s&place=%s"):format(ROLE, SID, HttpService:UrlEncode(placeName())))
 		if not enabled then continue end -- desligaram enquanto o poll esperava
 		if status == 409 then
 			-- outra janela do Studio já usa esse servidor
@@ -1833,7 +1842,7 @@ if ROLE == "edit" then
 		local i = state.info
 		rows["Projeto"].Text = (connected and i and i.name) or "—"
 		rows["Pasta"].Text = (connected and i and i.root) or "—"
-		rows["Place"].Text = game.Name
+		rows["Place"].Text = placeName()
 		rows["Scripts"].Text = connected and (tostring(count(tracked)) .. " sincronizados") or "—"
 		rows["Playtest"].Text = (connected and i and i.playtest) and "rodando" or (connected and "parado" or "—")
 		rows["Último comando"].Text = state.lastCmd and (state.lastCmd .. " · " .. ago(state.lastCmdAt)) or "—"
