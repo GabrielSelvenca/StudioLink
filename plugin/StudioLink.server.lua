@@ -23,14 +23,9 @@ local alive = true
 local connected = false
 -- Cada place guarda a própria porta e se está ligado (vários Studios, cada um num projeto).
 local PLACE_KEY = game.PlaceId ~= 0 and tostring(game.PlaceId) or ("local:" .. game.Name)
--- game.Name fica "Place1" no modo edição de um place publicado; o nome de verdade vem pelo PlaceId.
+-- game.Name fica "Place1" no modo edição de um place publicado; o nome de verdade vem pelo PlaceId
+-- (resolvido antes do primeiro poll, pro servidor já registrar o nome certo).
 local publishedName
-if game.PlaceId ~= 0 and ROLE ~= "client" then task.spawn(function()
-	local ok, info = pcall(function()
-		return game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId)
-	end)
-	if ok and info then publishedName = info.Name end
-end) end
 local function placeName() return publishedName or game.Name end
 local function loadPlaces()
 	local all = plugin:GetSetting("StudioLinkPlaces")
@@ -1533,6 +1528,12 @@ end)
 
 local fails = 0
 if ROLE ~= "client" then task.spawn(function()
+	if game.PlaceId ~= 0 then
+		local ok, info = pcall(function()
+			return game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId)
+		end)
+		if ok and info then publishedName = info.Name end
+	end
 	while alive do
 		if not enabled then
 			connected = false
