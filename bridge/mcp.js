@@ -147,7 +147,7 @@ const TOOLS = [
   {
     name: 'studio_upload_asset',
     type: 'upload',
-    description: 'Sobe um arquivo pro Roblox (Open Cloud) e opcionalmente já insere no Studio. .fbx/.glb/.obj → Model (vira MeshPart), .png/.jpg → Decal (textura/imagem), .mp3/.ogg → Audio. Usa a chave da Open Cloud salva com "studiolink key" (vale pra todos os projetos).',
+    description: 'Sobe um arquivo pro Roblox (Open Cloud) e opcionalmente já insere no Studio. .fbx/.glb/.obj → Model (vira MeshPart), .png/.jpg → Decal (textura/imagem), .mp3/.ogg → Audio, .rbxm/.rbxmx com um KeyframeSequence → Animation (devolve o assetId). Usa a chave da Open Cloud salva com "studiolink key" (vale pra todos os projetos).',
     inputSchema: { type: 'object', properties: {
       file: { type: 'string', description: 'Caminho no projeto, ex.: assets/models/carro.fbx' },
       name: { type: 'string', description: 'Nome do asset (e do objeto inserido).' },

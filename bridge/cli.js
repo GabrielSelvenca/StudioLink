@@ -24,7 +24,7 @@ const HELP = `StudioLink: comandos de projeto (rode na pasta do jogo)
   TESTE E ASSETS
   fuzz [segundos] [--seed N]                                 teste bruteforce no Play (relatório)
   blender <script.py | -> [--open arquivo.blend]            roda Python no Blender (from rbx import *)
-  upload <arquivo> [--name N] [--insert] [--parent P]        sobe fbx/png/mp3 pro Roblox (Open Cloud)
+  upload <arquivo> [--name N] [--insert] [--parent P]        sobe fbx/png/mp3/rbxmx pro Roblox (Open Cloud)
   insert <assetId> [--parent P] [--name N]                  insere um asset no Studio
 
   IMAGENS (ícones, texturas, referências)

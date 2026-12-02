@@ -336,6 +336,8 @@ const ASSET_TYPES = {
   '.fbx': ['Model', 'model/fbx'], '.gltf': ['Model', 'model/gltf+json'], '.glb': ['Model', 'model/gltf-binary'], '.obj': ['Model', 'model/obj'],
   '.png': ['Decal', 'image/png'], '.jpg': ['Decal', 'image/jpeg'], '.jpeg': ['Decal', 'image/jpeg'], '.bmp': ['Decal', 'image/bmp'], '.tga': ['Decal', 'image/tga'],
   '.mp3': ['Audio', 'audio/mpeg'], '.ogg': ['Audio', 'audio/ogg'], '.wav': ['Audio', 'audio/wav'], '.flac': ['Audio', 'audio/flac'],
+  // KeyframeSequence; a Open Cloud pede model/x-rbxm pros dois formatos
+  '.rbxm': ['Animation', 'model/x-rbxm'], '.rbxmx': ['Animation', 'model/x-rbxm'],
 };
 
 async function uploadAsset(cmd) {
@@ -349,7 +351,7 @@ async function uploadAsset(cmd) {
   if (!fs.existsSync(file)) return { ok: false, error: 'arquivo não existe: ' + file };
   const ext = path.extname(file).toLowerCase();
   const kind = ASSET_TYPES[ext];
-  if (!kind) return { ok: false, error: 'tipo não suportado: ' + ext + ' (use fbx/gltf/glb/obj, png/jpg, mp3/ogg/wav)' };
+  if (!kind) return { ok: false, error: 'tipo não suportado: ' + ext + ' (use fbx/gltf/glb/obj, png/jpg, mp3/ogg/wav, rbxm/rbxmx de animação)' };
   const name = String(cmd.name || path.basename(file, ext)).slice(0, 50);
   const request = {
     assetType: kind[0], displayName: name, description: 'StudioLink',
