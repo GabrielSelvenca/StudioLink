@@ -20,11 +20,11 @@ const DEVICE = /^(con|prn|aux|nul|com\d|lpt\d)(\..*)?$/i; // nomes que o Windows
 const hash = (src) => crypto.createHash('sha1').update(src).digest('hex');
 const stamp = () => new Date().toISOString().replace(/[:.]/g, '-');
 const WALLY = [['Packages', 'ReplicatedStorage/Packages'], ['ServerPackages', 'ServerScriptService/ServerPackages']];
-// Os serviços do Roblox que o sync acompanha: a pasta de cada um sempre existe em src/, mesmo vazia, pra ninguém
-// ter que lembrar onde as coisas vão.
+// Code services: their folder always exists in src/, even empty. Workspace, Lighting, SoundService, TextChatService and
+// StarterPack still sync (folder created when a script shows up there), but are never created empty.
 const SERVICES = [
-  'Workspace', 'ReplicatedFirst', 'ReplicatedStorage', 'ServerScriptService', 'ServerStorage', 'StarterGui', 'StarterPack',
-  'StarterPlayer/StarterCharacterScripts', 'StarterPlayer/StarterPlayerScripts', 'Lighting', 'SoundService', 'TextChatService',
+  'ReplicatedFirst', 'ReplicatedStorage', 'ServerScriptService', 'ServerStorage', 'StarterGui',
+  'StarterPlayer/StarterCharacterScripts', 'StarterPlayer/StarterPlayerScripts',
 ];
 const ensureServices = (src) => { for (const s of SERVICES) fs.mkdirSync(path.join(src, ...s.split('/')), { recursive: true }); };
 const depth = (rel) => rel.split('/').length;

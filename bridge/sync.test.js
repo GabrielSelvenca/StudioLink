@@ -187,10 +187,16 @@ try {
   ]);
   // os serviços existem sempre, mesmo vazios; o resto que ficou vazio some
   ensureServices(SRC);
+  for (const s of ['Workspace', 'Lighting', 'SoundService', 'TextChatService', 'StarterPack']) assert.ok(!fs.existsSync(abs(s)), s + ' criado vazio');
   fs.mkdirSync(abs('ReplicatedStorage/Vazia'), { recursive: true });
+  fs.mkdirSync(abs('Lighting'), { recursive: true });
   sync.applySnapshot([]);
   for (const s of SERVICES) assert.ok(fs.existsSync(abs(s)), s + ' sumiu');
   assert.ok(!fs.existsSync(abs('ReplicatedStorage/Vazia')), 'pasta vazia comum ficou');
+  assert.ok(!fs.existsSync(abs('Lighting')), 'serviço sem código vazio ficou');
+  // a script in a non-code service still creates its folder on demand
+  sync.fromStudio({ type: 'write', file: 'Workspace/Mapa/Porta.server.luau', source: 'print(1)' });
+  assert.ok(fs.existsSync(abs('Workspace/Mapa/Porta.server.luau')), 'script no Workspace não foi pro disco');
   console.log('sync: ok');
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
